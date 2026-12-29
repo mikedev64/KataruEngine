@@ -1,0 +1,12 @@
+@asset sound musica "assets/audio/musica.ogg"
+
+@scene demo {
+    Repeat {
+        Jump "otra"
+    }
+    Choice {}
+    Call f([1, 2])
+    When jugador.inv[0] == 1 {
+        Jump demo
+    }
+}

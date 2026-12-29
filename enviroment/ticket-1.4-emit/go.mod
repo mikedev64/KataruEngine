@@ -1,0 +1,7 @@
+module kataru-compiler/enviroment/ticket-1.4-emit
+
+go 1.27.5
+
+require kataru-compiler v0.0.0
+
+replace kataru-compiler => ../../libraries/kataru-compiler

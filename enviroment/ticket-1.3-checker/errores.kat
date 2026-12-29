@@ -1,0 +1,14 @@
+@variable afinidad = 10
+
+@scene demo {
+    marta: "Hola"
+    When afinidad {
+        Jump noexiste
+    }
+    Choice {
+        "x" When "si" {
+            Call f("a" + 1)
+        }
+    }
+    Call abrir(afinidad.foo)
+}

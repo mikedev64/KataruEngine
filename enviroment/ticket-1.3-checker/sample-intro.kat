@@ -1,0 +1,20 @@
+@asset image bg_estudio "assets/bg/estudio.webp"
+@variable afinidad = 10
+@character lucia "Lucía" {
+    color: "#38bdf8"
+}
+
+@scene intro {
+    lucia: "Hola, mundo."
+    When afinidad >= 10 {
+        Call sumarPuntos(5)
+    }
+    Choice {
+        "Seguir" {
+            lucia: "Vamos."
+        }
+        "Salir" When afinidad >= 20 {
+            Jump creditos
+        }
+    }
+}

@@ -1,0 +1,34 @@
+{
+  "entrySceneId": "intro",
+  "defaultVariables": {
+    "intro": {
+      "afinidad": 10
+    }
+  },
+  "characters": {
+    "lucia": {
+      "name": "Lucía",
+      "props": {
+        "color": "#38bdf8"
+      }
+    }
+  },
+  "assets": {
+    "bg_estudio": {
+      "type": "image",
+      "path": "assets/bg/estudio.webp"
+    }
+  },
+  "graph": {
+    "creditos": {
+      "url": "./history/creditos.katc",
+      "nextScenes": []
+    },
+    "intro": {
+      "url": "./history/intro.katc",
+      "nextScenes": [
+        "creditos"
+      ]
+    }
+  }
+}
