@@ -142,7 +142,7 @@ export function defaultExtractAssetIds(
 }
 
 export class SlidingAssetCache {
-  private readonly manifest: StoryManifest;
+  private manifest: StoryManifest;
   private readonly stepsBack: number;
   private readonly stepsForward: number;
   private readonly fetchFn: typeof fetch | undefined;
@@ -201,6 +201,10 @@ export class SlidingAssetCache {
       (typeof globalThis.createImageBitmap === "function"
         ? (blob: Blob) => globalThis.createImageBitmap(blob)
         : undefined);
+  }
+
+  updateManifest(manifest: StoryManifest): void {
+    this.manifest = manifest;
   }
 
   updateWindow(params: UpdateWindowParams): Set<string> {

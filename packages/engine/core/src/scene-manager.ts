@@ -102,10 +102,10 @@ function cloneSnapshot(snapshot: RollbackSnapshot): RollbackSnapshot {
 }
 
 export class SceneManager {
-  private readonly manifest: StoryManifest;
+  private manifest: StoryManifest;
   private readonly store: KataruStore;
   private readonly sceneProxy: SceneVarsProxy;
-  private readonly characters: Readonly<Record<string, CharacterEntry>>;
+  private characters: Readonly<Record<string, CharacterEntry>>;
   private readonly functions = new Map<string, KataruFunc>();
   private readonly sceneMap: ReadonlyMap<string, KatcScene> | null;
   private readonly sceneRecord: Record<string, KatcScene> | null;
@@ -197,6 +197,71 @@ export class SceneManager {
       ip: this.ip,
       currentPayload: this.currentPayload,
     };
+  }
+
+  updateManifest(nextManifest: StoryManifest): void {
+    this.manifest = nextManifest;
+    const frozenCharacters: Record<string, CharacterEntry> = {};
+    for (const [id, entry] of Object.entries(nextManifest.characters ?? {})) {
+      frozenCharacters[id] = Object.freeze({
+        name: entry.name,
+        props: Object.freeze({ ...(entry.props ?? {}) }),
+      });
+    }
+    this.characters = Object.freeze(frozenCharacters);
+    this.store.mergeDefaultVariables(nextManifest.defaultVariables);
+  }
+
+  async reloadCurrentScene(): Promise<boolean> {
+    if (this.status === "idle" || this.sceneId === null) {
+      return false;
+    }
+    const sceneId = this.sceneId;
+    const graph = this.manifest.graph ?? {};
+    if (!Object.prototype.hasOwnProperty.call(graph, sceneId)) {
+      return false;
+    }
+    if (this.status === "widget") {
+      return false;
+    }
+
+    const previousStatus = this.status;
+    const epoch = ++this.executionEpoch;
+    this.pendingJump = undefined;
+
+    const scene = await this.resolveScene(sceneId);
+    if (epoch !== this.executionEpoch) {
+      return false;
+    }
+
+    this.currentScene = scene;
+    this.sceneId = sceneId;
+
+    if (scene.instructions.length === 0) {
+      this.ip = 0;
+      this.status = "ended";
+      this.currentPayload = null;
+      return true;
+    }
+
+    if (previousStatus === "ended") {
+      if (this.ip < scene.instructions.length) {
+        this.status = "running";
+        this.currentPayload = null;
+        await this.runLoop(scene, epoch, "redo");
+      } else {
+        this.status = "ended";
+        this.currentPayload = null;
+      }
+      return true;
+    }
+
+    const targetIp = Math.max(0, Math.min(this.ip, scene.instructions.length - 1));
+    this.ip = targetIp;
+    this.status = "running";
+    this.currentPayload = null;
+    await this.runLoop(scene, epoch, "redo");
+    return true;
   }
 
   registerFunction(name: string, fn: KataruFunc): void {

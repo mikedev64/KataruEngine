@@ -50,7 +50,7 @@ export class VirtualSceneLoader {
   readonly virtualMemory = new Map<string, KatcScene>();
   readonly inFlight = new Map<string, InFlightScene>();
 
-  private readonly manifest: StoryManifest;
+  private manifest: StoryManifest;
   private readonly fetchFn: typeof fetch | undefined;
   private readonly baseUrl: string | undefined;
   private readonly cacheBust: (() => string | number) | undefined;
@@ -104,6 +104,10 @@ export class VirtualSceneLoader {
     );
 
     return promise;
+  }
+
+  updateManifest(manifest: StoryManifest): void {
+    this.manifest = manifest;
   }
 
   asSceneLoader(): SceneLoader {

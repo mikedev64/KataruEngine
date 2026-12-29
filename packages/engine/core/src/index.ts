@@ -69,3 +69,13 @@ export type {
   SlidingAssetCacheOptions,
   UpdateWindowParams,
 } from "./asset-cache";
+export { appendCacheBust, createKataruHmrClient } from "./hmr-client";
+export type {
+  KataruHmrClient,
+  KataruHmrClientOptions,
+  KataruHmrDiagnostic,
+  KataruHmrDiagnosticsPayload,
+  KataruHmrLogger,
+  KataruHmrUpdatePayload,
+  ViteHotLike,
+} from "./hmr-client";

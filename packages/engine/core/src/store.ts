@@ -78,6 +78,122 @@ export class KataruStore {
     }
   }
 
+  mergeDefaultVariables(nextDefaults: RawStoreState): void {
+    if (!isPlainObject(nextDefaults)) {
+      throw new TypeError("defaultVariables debe ser un objeto plano con variables por escena");
+    }
+
+    // Validar todo antes de mutar para que un error no deje el store a medias.
+    const validated = new Map<
+      string,
+      Map<string, { type: RuntimeType; value: KataruPrimitive }>
+    >();
+    for (const [sceneId, vars] of Object.entries(nextDefaults)) {
+      if (!isPlainObject(vars)) {
+        throw new TypeError(`defaultVariables.${sceneId} debe ser un objeto plano`);
+      }
+      const sceneVars = new Map<
+        string,
+        { type: RuntimeType; value: KataruPrimitive }
+      >();
+      for (const [varName, rawValue] of Object.entries(vars)) {
+        const key = qualifiedName(sceneId, varName);
+        const type = runtimeTypeOf(rawValue, `defaultVariables.${key}`);
+        sceneVars.set(varName, { type, value: rawValue as KataruPrimitive });
+      }
+      validated.set(sceneId, sceneVars);
+    }
+
+    const previousDirty = new Set(this.dirtyKeys);
+    const removedKeys: string[] = [];
+    let structuralChange = false;
+
+    for (const [sceneId, prevSceneDefaults] of this.defaults) {
+      const nextScene = validated.get(sceneId);
+      if (nextScene === undefined) {
+        structuralChange = true;
+        for (const varName of prevSceneDefaults.keys()) {
+          removedKeys.push(qualifiedName(sceneId, varName));
+        }
+        continue;
+      }
+      for (const varName of prevSceneDefaults.keys()) {
+        if (!nextScene.has(varName)) {
+          structuralChange = true;
+          removedKeys.push(qualifiedName(sceneId, varName));
+        }
+      }
+    }
+
+    const nextDefaultsMap = new Map<string, Map<string, KataruPrimitive>>();
+    const nextState = new Map<string, Map<string, KataruPrimitive>>();
+    const nextExpectedTypes = new Map<string, RuntimeType>();
+
+    for (const [sceneId, sceneVars] of validated) {
+      const defaultsScene = new Map<string, KataruPrimitive>();
+      const stateScene = new Map<string, KataruPrimitive>();
+      const prevSceneDefaults = this.defaults.get(sceneId);
+      const prevSceneState = this.state.get(sceneId);
+
+      if (prevSceneDefaults === undefined) {
+        structuralChange = true;
+      }
+
+      for (const [varName, { type, value }] of sceneVars) {
+        const key = qualifiedName(sceneId, varName);
+        defaultsScene.set(varName, value);
+        nextExpectedTypes.set(key, type);
+
+        if (prevSceneDefaults === undefined || !prevSceneDefaults.has(varName)) {
+          structuralChange = true;
+          stateScene.set(varName, value);
+          continue;
+        }
+
+        if (this.expectedTypes.get(key) !== type) {
+          structuralChange = true;
+          stateScene.set(varName, value);
+          continue;
+        }
+
+        const liveValue = prevSceneState?.get(varName);
+        stateScene.set(varName, liveValue !== undefined ? liveValue : value);
+      }
+
+      nextDefaultsMap.set(sceneId, defaultsScene);
+      nextState.set(sceneId, stateScene);
+    }
+
+    this.defaults.clear();
+    for (const [sceneId, defaultsScene] of nextDefaultsMap) {
+      this.defaults.set(sceneId, defaultsScene);
+    }
+    this.state = nextState;
+    this.expectedTypes.clear();
+    for (const [key, type] of nextExpectedTypes) {
+      this.expectedTypes.set(key, type);
+    }
+    this.recalculateDirtyKeys();
+
+    for (const key of removedKeys) {
+      this.varWrappers.delete(key);
+    }
+
+    let dirtyChanged = previousDirty.size !== this.dirtyKeys.size;
+    if (!dirtyChanged) {
+      for (const key of previousDirty) {
+        if (!this.dirtyKeys.has(key)) {
+          dirtyChanged = true;
+          break;
+        }
+      }
+    }
+
+    if (structuralChange || dirtyChanged) {
+      this.emit({ kind: "reset" });
+    }
+  }
+
   get(sceneId: string, varName: string): KataruPrimitive {
     const scene = this.state.get(sceneId);
     if (scene === undefined) {
