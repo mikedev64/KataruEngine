@@ -1,14 +1,42 @@
 {
   "name": "@kataru/vite-plugin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "kataru-compiler": "./bin/kataru-compiler.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler-bridge.d.ts",
+      "import": "./dist/compiler-bridge.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "sideEffects": false,
   "scripts": {
+    "build:binary": "node scripts/build-binary.mjs",
+    "build": "node scripts/build-binary.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {
     "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

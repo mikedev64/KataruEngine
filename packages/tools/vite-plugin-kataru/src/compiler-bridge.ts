@@ -2,11 +2,12 @@ import { execFile } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import type {
   CompilerCliResult,
   KatDiagnostic,
   KataruPluginOptions,
-} from "./types";
+} from "./types.js";
 
 export type RunCompilerParams = {
   options: KataruPluginOptions;
@@ -89,25 +90,33 @@ async function assertFileExists(filePath: string, label: string): Promise<void> 
   }
 }
 
-async function detectCompilerSourceDir(
-  projectRoot: string,
-): Promise<string | undefined> {
-  let current = path.resolve(projectRoot);
-  for (let level = 0; level <= 4; level += 1) {
-    const candidate = path.join(current, "libraries", "kataru-compiler");
-    try {
-      const stat = await fs.stat(candidate);
-      if (stat.isDirectory()) {
-        return candidate;
-      }
-    } catch {
-      // Seguir subiendo.
+async function pathExists(candidate: string): Promise<boolean> {
+  try {
+    await fs.stat(candidate);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function resolvePackagedBinary(): Promise<string | undefined> {
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+  const binName =
+    process.platform === "win32" ? "kataru-compiler.exe" : "kataru-compiler";
+  const candidate = path.resolve(
+    moduleDir,
+    "..",
+    "bin",
+    `${process.platform}-${process.arch}`,
+    binName,
+  );
+  try {
+    const stat = await fs.stat(candidate);
+    if (stat.isFile()) {
+      return candidate;
     }
-    const parent = path.dirname(current);
-    if (parent === current) {
-      break;
-    }
-    current = parent;
+  } catch {
+    // Sin binario empaquetado para esta plataforma.
   }
   return undefined;
 }
@@ -155,29 +164,30 @@ export async function resolveCompilerBinary(
     return resolved;
   }
 
-  let sourceDir: string | undefined;
+  const packaged = await resolvePackagedBinary();
+  if (packaged !== undefined) {
+    return packaged;
+  }
+
   if (
     options.compilerSourceDir !== undefined &&
     options.compilerSourceDir.length > 0
   ) {
-    sourceDir = path.isAbsolute(options.compilerSourceDir)
+    const sourceDir = path.isAbsolute(options.compilerSourceDir)
       ? options.compilerSourceDir
       : path.resolve(root, options.compilerSourceDir);
-  } else {
-    sourceDir = await detectCompilerSourceDir(root);
-  }
-
-  if (sourceDir !== undefined) {
-    const cacheKey = path.resolve(sourceDir);
-    let promise = buildCache.get(cacheKey);
-    if (promise === undefined) {
-      promise = buildCompiler(cacheKey).catch((error: unknown) => {
-        buildCache.delete(cacheKey);
-        throw error;
-      });
-      buildCache.set(cacheKey, promise);
+    if (await pathExists(sourceDir)) {
+      const cacheKey = path.resolve(sourceDir);
+      let promise = buildCache.get(cacheKey);
+      if (promise === undefined) {
+        promise = buildCompiler(cacheKey).catch((error: unknown) => {
+          buildCache.delete(cacheKey);
+          throw error;
+        });
+        buildCache.set(cacheKey, promise);
+      }
+      return promise;
     }
-    return promise;
   }
 
   try {

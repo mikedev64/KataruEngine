@@ -1,13 +1,13 @@
 import * as path from "node:path";
 import type { HmrContext, Plugin, ResolvedConfig, ViteDevServer } from "vite";
-import { runCompiler, writeFileIfChanged } from "./compiler-bridge";
-import { formatDiagnostics } from "./diagnostics";
+import { runCompiler, writeFileIfChanged } from "./compiler-bridge.js";
+import { formatDiagnostics } from "./diagnostics.js";
 import type {
   KatDiagnostic,
   KataruDiagnosticsPayload,
   KataruPluginOptions,
   KataruUpdatePayload,
-} from "./types";
+} from "./types.js";
 
 type CompileMode = "dev" | "build";
 

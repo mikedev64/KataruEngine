@@ -6,14 +6,36 @@ Plantilla jugable en navegador con React, Vite, `@kataru/core`, `@kataru/rendere
 ## Requisitos
 
 - Node.js 20 o superior.
-- Go instalado: el plugin compila `libraries/kataru-compiler` automáticamente la primera vez.
+- No necesitas Go: `@kataru/vite-plugin` incluye el binario Go compilado para tu
+  plataforma y arquitectura.
 
 ## Instalación
+
+Esta plantilla consume los paquetes estándar `@kataru/core`, `@kataru/renderer` y
+`@kataru/vite-plugin` como dependencias npm normales, sin alias ni rutas del
+monorepo. En el monorepo se enlazan con workspaces; fuera de él se instalan desde
+el registro o desde tarballs (`npm pack`).
 
 ```bash
 cd templates/starter
 npm install
 ```
+
+## Compilador `kataru-compiler`
+
+Puedes invocar el compilador de guiones de tres formas:
+
+1. **CLI Node** (`npx kataru-compiler ...` o el bin `kataru-compiler` instalado):
+   wrapper ESM que resuelve el binario Go y preserva `stdout`, `stderr` y el código
+   de salida.
+2. **Binario nativo Go**: `node_modules/@kataru/vite-plugin/bin/<plataforma>-<arquitectura>/kataru-compiler`.
+3. **Módulo sin Vite**: `@kataru/vite-plugin/compiler` expone `resolveCompilerBinary`,
+   `runCompiler` y `writeFileIfChanged` para entornos backend-like (Node, Bun o Deno
+   con compatibilidad Node), sin cargar Vite.
+
+Orden de resolución del binario: `KATARU_COMPILER_PATH`, luego binario empaquetado,
+finally `kataru-compiler` en `PATH`. Flags: `--in <dir>`, `--out <dir>`,
+`--types <file>`, `--root <dir>`, `--entry <escena>` y `--json`.
 
 ## Desarrollo con HMR
 

@@ -1,4 +1,4 @@
-import type { KatDiagnostic } from "./types";
+import type { KatDiagnostic } from "./types.js";
 
 export function formatDiagnostic(diag: KatDiagnostic): string {
   let output = `[Kataru] ${diag.severity} [${diag.code}] ${diag.file}:${diag.line}:${diag.column} — ${diag.message}`;

@@ -1,0 +1,15 @@
+{
+  "name": "kataru-engine",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/engine/*",
+    "packages/tools/*",
+    "templates/*"
+  ],
+  "scripts": {
+    "build:compiler": "npm run build:binary --workspace=@kataru/vite-plugin",
+    "build:packages": "npm run build --workspace=@kataru/core && npm run build --workspace=@kataru/renderer && npm run build --workspace=@kataru/vite-plugin",
+    "test:packages": "npm test --workspace=@kataru/core && npm test --workspace=@kataru/renderer && npm test --workspace=@kataru/vite-plugin"
+  }
+}

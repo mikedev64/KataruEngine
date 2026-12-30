@@ -1,0 +1,3 @@
+# Binarios Go empaquetados (generados por scripts/build-binary.mjs)
+/bin/*
+!/bin/kataru-compiler.mjs

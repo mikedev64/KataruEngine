@@ -1,6 +1,6 @@
 import { INSTANCE_OFFSETS, INSTANCE_STRIDE_BYTES, SpriteInstanceBuffer } from "./instance-buffer";
 import { clamp01 } from "./layout";
-import spritesShader from "./shaders/sprites.wgsl?raw";
+import { SPRITES_WGSL } from "./shaders/sprites-wgsl";
 import type {
   IRenderBackend,
   RenderBackendOptions,
@@ -211,7 +211,7 @@ export class WebGPUBackend implements IRenderBackend {
 
     const shaderModule = device.createShaderModule({
       label: "kataru-sprites-shader",
-      code: spritesShader,
+      code: SPRITES_WGSL,
     });
 
     const viewportLayout = device.createBindGroupLayout({
