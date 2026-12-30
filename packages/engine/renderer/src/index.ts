@@ -26,3 +26,10 @@ export {
 } from "./instance-buffer";
 export { StageController } from "./stage-controller";
 export type { StageControllerOptions } from "./stage-controller";
+export * from "./webgpu-types";
+export { WebGPUBackend } from "./webgpu-backend";
+export type { WebGPUBackendOptions } from "./webgpu-backend";
+export { Canvas2DBackend } from "./canvas2d-backend";
+export type { Canvas2DBackendOptions } from "./canvas2d-backend";
+export { createRenderer } from "./create-renderer";
+export type { CreateRendererOptions } from "./create-renderer";
