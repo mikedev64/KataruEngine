@@ -753,7 +753,6 @@ export function VisualNovel() {
               canRollback={canRollback}
               canRedo={canRedo}
               backlogOpen={backlogOpen}
-              backendInfo={backendInfo}
               onAdvance={handleAdvance}
               onRollback={handleRollback}
               onRedo={handleRedo}
