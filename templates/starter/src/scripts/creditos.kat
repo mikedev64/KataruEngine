@@ -1,4 +1,6 @@
 @scene creditos {
+    Call ocultarSprite("lucia", "fade")
+    Call cambiarFondo("bg_creditos", "crossfade", 500)
     lucia: "Gracias por jugar esta demo de KataruEngine."
     sistema: "Motor Go, runtime TypeScript y UI de cristal en una sola plantilla."
     Choice {

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="768" viewBox="0 0 512 768" role="img" aria-label="Lucía con expresión sorprendida">
+  <defs>
+    <linearGradient id="vestidoSorpresa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#0e7490" />
+    </linearGradient>
+    <linearGradient id="peloSorpresa" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c1d95" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+  </defs>
+  <!-- Silueta y cuerpo -->
+  <path d="M196 468 C 170 520, 146 622, 148 728 L364 728 C 366 622, 342 520, 316 468 Z" fill="url(#vestidoSorpresa)" />
+  <path d="M222 430 L256 486 L290 430 Z" fill="#fcd9c4" />
+  <rect x="238" y="372" width="36" height="76" rx="16" fill="#fcd9c4" />
+  <!-- Manos levantadas por sorpresa -->
+  <circle cx="154" cy="476" r="26" fill="#fcd9c4" />
+  <circle cx="358" cy="476" r="26" fill="#fcd9c4" />
+  <!-- Pelo trasero y coleta asimétrica a la derecha -->
+  <ellipse cx="256" cy="238" rx="122" ry="136" fill="url(#peloSorpresa)" />
+  <path d="M340 190 C 420 200, 466 286, 438 386 C 426 340, 388 300, 340 286 Z" fill="#6d28d9" />
+  <circle cx="420" cy="220" r="22" fill="#f472b6" />
+  <!-- Cara -->
+  <ellipse cx="256" cy="264" rx="92" ry="108" fill="#fcd9c4" />
+  <!-- Flequillo -->
+  <path d="M164 224 C 190 122, 322 122, 348 224 C 306 184, 282 196, 256 178 C 222 200, 190 196, 164 224 Z" fill="url(#peloSorpresa)" />
+  <!-- Ojos muy abiertos -->
+  <circle cx="218" cy="272" r="27" fill="#f8fafc" />
+  <circle cx="294" cy="272" r="27" fill="#f8fafc" />
+  <circle cx="218" cy="272" r="11" fill="#0f172a" />
+  <circle cx="294" cy="272" r="11" fill="#0f172a" />
+  <circle cx="221" cy="268" r="4" fill="#ffffff" />
+  <circle cx="297" cy="268" r="4" fill="#ffffff" />
+  <!-- Cejas alzadas -->
+  <path d="M198 228 Q 218 214 238 224" stroke="#312e81" stroke-width="6" stroke-linecap="round" fill="none" />
+  <path d="M274 224 Q 294 214 314 228" stroke="#312e81" stroke-width="6" stroke-linecap="round" fill="none" />
+  <!-- Nariz y boca abierta -->
+  <path d="M256 304 Q 262 310 256 314" stroke="#d99a84" stroke-width="4" stroke-linecap="round" fill="none" />
+  <ellipse cx="256" cy="342" rx="13" ry="17" fill="#7f1d1d" />
+  <!-- Signo de exclamación -->
+  <path d="M398 150 L406 196" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" />
+  <circle cx="409" cy="220" r="8" fill="#fbbf24" />
+  <!-- Detalles del vestido -->
+  <path d="M196 540 L316 540" stroke="#a5f3fc" stroke-width="8" stroke-linecap="round" opacity="0.7" />
+  <circle cx="256" cy="510" r="12" fill="#a5f3fc" opacity="0.85" />
+</svg>

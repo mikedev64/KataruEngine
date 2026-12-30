@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Fondo cálido de créditos">
+  <defs>
+    <linearGradient id="fondoCreditos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a0f1f" />
+      <stop offset="45%" stop-color="#7c2d12" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <radialGradient id="resplandorCreditos" cx="50%" cy="78%" r="62%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#fondoCreditos)" />
+  <rect width="1280" height="720" fill="url(#resplandorCreditos)" />
+  <circle cx="640" cy="610" r="190" fill="#fbbf24" fill-opacity="0.18" />
+  <circle cx="180" cy="150" r="110" fill="#fb7185" fill-opacity="0.12" />
+  <circle cx="1080" cy="190" r="140" fill="#f472b6" fill-opacity="0.12" />
+  <path d="M0 560 C 280 500, 520 650, 820 560 S 1140 520, 1280 590 L1280 720 L0 720 Z" fill="#1c0a12" fill-opacity="0.55" />
+  <g fill="#fef3c7" opacity="0.8">
+    <circle cx="230" cy="120" r="3" />
+    <circle cx="420" cy="200" r="2" />
+    <circle cx="880" cy="130" r="3" />
+    <circle cx="980" cy="300" r="2" />
+    <circle cx="1120" cy="90" r="2" />
+    <circle cx="120" cy="320" r="2" />
+  </g>
+</svg>

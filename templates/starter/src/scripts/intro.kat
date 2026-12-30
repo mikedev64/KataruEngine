@@ -1,4 +1,7 @@
 @asset image bg_estudio "assets/bg/estudio.svg"
+@asset image bg_creditos "assets/bg/creditos.svg"
+@asset image lucia_normal "assets/sprites/lucia_normal.svg"
+@asset image lucia_sorprendida "assets/sprites/lucia_sorprendida.svg"
 @variable afinidad = 10
 @variable sistemaDesbloqueado = false
 @variable visitas = 0
@@ -13,6 +16,8 @@
 
 @scene intro {
     Call subirVisitas()
+    Call cambiarFondo("bg_estudio", "fade", 400)
+    Call mostrarSprite("lucia", "lucia_normal", "center", "crossfade")
     lucia: "Hola, soy Lucía. Afinidad: ${afinidad}. Visitas: ${visitas}."
     When afinidad >= 10 {
         sistema: "Terminal en línea. Sistema desbloqueado: ${sistemaDesbloqueado}."
@@ -24,6 +29,7 @@
             sistema: "Terminal cerrada. ¿Código aceptado? ${sistemaDesbloqueado}."
         }
         "Hablar con Lucía (+5 afinidad)" {
+            Call mostrarSprite("lucia", "lucia_sorprendida", "right", "slide-left")
             Call ajustarAfinidad(5)
             lucia: "Gracias por hablar conmigo. Ahora la afinidad es ${afinidad}."
         }

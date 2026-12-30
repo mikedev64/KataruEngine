@@ -13,8 +13,9 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "paths": {
-      "@kataru/core": ["../../packages/engine/core/src/index.ts"]
+      "@kataru/core": ["../../packages/engine/core/src/index.ts"],
+      "@kataru/renderer": ["../../packages/engine/renderer/src/index.ts"]
     }
   },
-  "include": ["src", "types"]
+  "include": ["src", "types", "../../packages/engine/renderer/src/raw.d.ts"]
 }

@@ -1,4 +1,10 @@
 import type { SceneStatus } from "@kataru/core";
+import type { RendererBackendKind } from "@kataru/renderer";
+
+export type StageBackendStatus = {
+  kind: RendererBackendKind;
+  fallbackReason: string | null;
+};
 
 export type TimelineControlsProps = {
   status: SceneStatus;
@@ -9,6 +15,7 @@ export type TimelineControlsProps = {
   canRollback: boolean;
   canRedo: boolean;
   backlogOpen: boolean;
+  backendInfo: StageBackendStatus | null;
   onAdvance: () => void;
   onRollback: () => void;
   onRedo: () => void;
@@ -32,6 +39,7 @@ export function TimelineControls({
   canRollback,
   canRedo,
   backlogOpen,
+  backendInfo,
   onAdvance,
   onRollback,
   onRedo,
@@ -40,6 +48,13 @@ export function TimelineControls({
   onLoad,
   onRestart,
 }: TimelineControlsProps) {
+  const backendTitle =
+    backendInfo === null
+      ? undefined
+      : backendInfo.fallbackReason !== null
+        ? `Fallback desde WebGPU: ${backendInfo.fallbackReason}`
+        : `Renderer activo: ${backendInfo.kind}`;
+
   return (
     <nav className="timeline-controls glass" aria-label="Controles de la novela">
       <div className="status-badge" title="Estado en vivo de SceneManager y KataruStore">
@@ -48,6 +63,15 @@ export function TimelineControls({
         <span>afinidad: {afinidad}</span>
         <span>sistema: {sistemaDesbloqueado ? "desbloqueado" : "bloqueado"}</span>
         <span>estado: {status}</span>
+        {backendInfo !== null && (
+          <span
+            className="backend-badge"
+            data-backend={backendInfo.kind}
+            title={backendTitle}
+          >
+            renderer: {backendInfo.kind}
+          </span>
+        )}
       </div>
       <div className="timeline-buttons">
         <button

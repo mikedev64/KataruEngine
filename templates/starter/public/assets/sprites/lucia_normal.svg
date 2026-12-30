@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="768" viewBox="0 0 512 768" role="img" aria-label="Lucía con expresión normal">
+  <defs>
+    <linearGradient id="vestidoNormal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="peloNormal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312e81" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+  </defs>
+  <!-- Silueta y cuerpo -->
+  <path d="M196 468 C 170 520, 146 622, 148 728 L364 728 C 366 622, 342 520, 316 468 Z" fill="url(#vestidoNormal)" />
+  <path d="M222 430 L256 486 L290 430 Z" fill="#fcd9c4" />
+  <rect x="238" y="372" width="36" height="76" rx="16" fill="#fcd9c4" />
+  <!-- Pelo trasero y coleta asimétrica a la derecha -->
+  <ellipse cx="256" cy="238" rx="122" ry="136" fill="url(#peloNormal)" />
+  <path d="M340 190 C 420 200, 466 286, 438 386 C 426 340, 388 300, 340 286 Z" fill="#4338ca" />
+  <circle cx="420" cy="220" r="22" fill="#f472b6" />
+  <!-- Cara -->
+  <ellipse cx="256" cy="264" rx="92" ry="108" fill="#fcd9c4" />
+  <!-- Flequillo -->
+  <path d="M164 224 C 190 122, 322 122, 348 224 C 306 184, 282 196, 256 178 C 222 200, 190 196, 164 224 Z" fill="url(#peloNormal)" />
+  <!-- Ojos normales -->
+  <ellipse cx="218" cy="276" rx="15" ry="21" fill="#0f172a" />
+  <ellipse cx="294" cy="276" rx="15" ry="21" fill="#0f172a" />
+  <circle cx="223" cy="269" r="5" fill="#f8fafc" />
+  <circle cx="299" cy="269" r="5" fill="#f8fafc" />
+  <!-- Cejas relajadas -->
+  <path d="M200 242 Q 218 234 236 242" stroke="#312e81" stroke-width="6" stroke-linecap="round" fill="none" />
+  <path d="M276 242 Q 294 234 312 242" stroke="#312e81" stroke-width="6" stroke-linecap="round" fill="none" />
+  <!-- Nariz y sonrisa tranquila -->
+  <path d="M256 304 Q 262 310 256 314" stroke="#d99a84" stroke-width="4" stroke-linecap="round" fill="none" />
+  <path d="M230 334 Q 256 354 282 334" stroke="#9f3f4e" stroke-width="6" stroke-linecap="round" fill="none" />
+  <!-- Detalles del vestido -->
+  <path d="M196 540 L316 540" stroke="#bae6fd" stroke-width="8" stroke-linecap="round" opacity="0.7" />
+  <circle cx="256" cy="510" r="12" fill="#bae6fd" opacity="0.85" />
+</svg>

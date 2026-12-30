@@ -15,15 +15,124 @@ import {
   type UIPayload,
   type UIWidgetPayload,
 } from "@kataru/core";
+import type { StageSnapshot } from "@kataru/renderer";
 import { BacklogPanel } from "./components/BacklogPanel";
 import { ChoiceMenu } from "./components/ChoiceMenu";
 import { DialogueBox } from "./components/DialogueBox";
 import { TimelineControls } from "./components/TimelineControls";
 import { TerminalHackWidget } from "./components/widgets/TerminalHackWidget";
+import { StageCanvas, type StageApi, type StageBackendInfo } from "./stage/StageCanvas";
+import { parsePreferredBackend } from "./stage/stage-bridge";
 
 const MANIFEST_URL = "./history/story-manifest.json";
 const SAVE_SLOT = "slot-1";
 const BACKLOG_PAGE_SIZE = 6;
+// Sidecar del StageSnapshot para slot-1. La integración nativa dentro de
+// SaveGameData / RollbackSnapshot en @kataru/core queda fuera del alcance de
+// este ticket.
+const STAGE_SNAPSHOT_KEY = "kataru-starter-stage:slot-1";
+
+function isPositiveFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function isColorTuple(value: unknown): value is [number, number, number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length === 4 &&
+    value.every(
+      (item) => typeof item === "number" && Number.isFinite(item),
+    )
+  );
+}
+
+function isStageSnapshot(value: unknown): value is StageSnapshot {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  if (
+    !isPositiveFiniteNumber(candidate.width) ||
+    !isPositiveFiniteNumber(candidate.height) ||
+    !isColorTuple(candidate.clearColor)
+  ) {
+    return false;
+  }
+  const background = candidate.background;
+  if (background !== null) {
+    if (typeof background !== "object" || background === null) {
+      return false;
+    }
+    const bg = background as Record<string, unknown>;
+    if (typeof bg.assetId !== "string" || !isColorTuple(bg.tint)) {
+      return false;
+    }
+  }
+  if (!Array.isArray(candidate.sprites)) {
+    return false;
+  }
+  for (const item of candidate.sprites) {
+    if (typeof item !== "object" || item === null) {
+      return false;
+    }
+    const sprite = item as Record<string, unknown>;
+    if (
+      typeof sprite.id !== "string" ||
+      typeof sprite.assetId !== "string" ||
+      typeof sprite.anchor !== "string" ||
+      typeof sprite.flipX !== "boolean" ||
+      !isColorTuple(sprite.tint)
+    ) {
+      return false;
+    }
+    if (
+      typeof sprite.x !== "number" ||
+      !Number.isFinite(sprite.x) ||
+      typeof sprite.y !== "number" ||
+      !Number.isFinite(sprite.y) ||
+      typeof sprite.scale !== "number" ||
+      !Number.isFinite(sprite.scale) ||
+      typeof sprite.maxHeightRatio !== "number" ||
+      !Number.isFinite(sprite.maxHeightRatio) ||
+      typeof sprite.opacity !== "number" ||
+      !Number.isFinite(sprite.opacity) ||
+      typeof sprite.zIndex !== "number" ||
+      !Number.isFinite(sprite.zIndex)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function saveStageSnapshot(api: StageApi | null): void {
+  if (api === null) {
+    return;
+  }
+  try {
+    const snapshot = api.getSnapshot();
+    window.localStorage.setItem(STAGE_SNAPSHOT_KEY, JSON.stringify(snapshot));
+  } catch (error) {
+    console.warn("[Kataru] No se pudo guardar el snapshot del escenario:", error);
+  }
+}
+
+function loadStageSnapshot(): StageSnapshot | null {
+  try {
+    const raw = window.localStorage.getItem(STAGE_SNAPSHOT_KEY);
+    if (raw === null) {
+      return null;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!isStageSnapshot(parsed)) {
+      return null;
+    }
+    return parsed;
+  } catch (error) {
+    console.warn("[Kataru] No se pudo cargar el snapshot del escenario:", error);
+    return null;
+  }
+}
 
 type BootState = "loading" | "ready" | "error";
 
@@ -105,39 +214,20 @@ export function VisualNovel() {
   const [canRedo, setCanRedo] = useState(false);
   const [backlogEntries, setBacklogEntries] = useState<BacklogEntry[]>([]);
   const [backlogOpen, setBacklogOpen] = useState(false);
-  const [backgroundUrl, setBackgroundUrl] = useState<string | null>(null);
+  const [manifest, setManifest] = useState<StoryManifest | null>(null);
+  const [assetCache, setAssetCache] = useState<SlidingAssetCache | null>(null);
+  const [backendInfo, setBackendInfo] = useState<StageBackendInfo | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const preferredBackend = parsePreferredBackend(
+    typeof window !== "undefined" ? window.location.search : "",
+  );
 
   const managerRef = useRef<SceneManager | null>(null);
   const loaderRef = useRef<VirtualSceneLoader | null>(null);
   const assetCacheRef = useRef<SlidingAssetCache | null>(null);
   const storageRef = useRef<WebStorageAdapter | null>(null);
-  const manifestRef = useRef<StoryManifest | null>(null);
+  const stageApiRef = useRef<StageApi | null>(null);
   const aliveRef = useRef(true);
-
-  const refreshBackground = (): void => {
-    const cache = assetCacheRef.current;
-    const fallback =
-      manifestRef.current?.assets["bg_estudio"]?.path ?? "assets/bg/estudio.svg";
-    if (cache === null) {
-      if (aliveRef.current) {
-        setBackgroundUrl(fallback);
-      }
-      return;
-    }
-    void cache
-      .getObjectUrl("bg_estudio")
-      .then((url) => {
-        if (aliveRef.current) {
-          setBackgroundUrl(url);
-        }
-      })
-      .catch(() => {
-        if (aliveRef.current) {
-          setBackgroundUrl(fallback);
-        }
-      });
-  };
 
   const refreshRuntime = (): void => {
     const manager = managerRef.current;
@@ -193,7 +283,6 @@ export function VisualNovel() {
         }
       }
     }
-    refreshBackground();
   };
 
   useEffect(() => {
@@ -222,17 +311,16 @@ export function VisualNovel() {
         if (cancelled) {
           return;
         }
-        const manifest = parsed;
-        manifestRef.current = manifest;
+        const loadedManifest = parsed;
 
         storage = new WebStorageAdapter({ dbName: "kataru-starter" });
         storageRef.current = storage;
 
-        sceneLoader = new VirtualSceneLoader({ manifest });
+        sceneLoader = new VirtualSceneLoader({ manifest: loadedManifest });
         loaderRef.current = sceneLoader;
 
         assetCache = new SlidingAssetCache({
-          manifest,
+          manifest: loadedManifest,
           onError: (assetId, error) => {
             console.error(`[Kataru] Error al cargar el asset "${assetId}":`, error);
           },
@@ -240,7 +328,7 @@ export function VisualNovel() {
         assetCacheRef.current = assetCache;
 
         const manager = new SceneManager({
-          manifest,
+          manifest: loadedManifest,
           scenes: sceneLoader.asSceneLoader(),
           functions: collectCallFunctions(),
           onRenderUI: (uiPayload) => {
@@ -288,6 +376,7 @@ export function VisualNovel() {
             onUpdate: () => {
               if (aliveRef.current) {
                 refreshRuntime();
+                stageApiRef.current?.redraw();
               }
             },
           });
@@ -307,12 +396,9 @@ export function VisualNovel() {
           return;
         }
 
+        setManifest(loadedManifest);
+        setAssetCache(assetCache);
         setBootState("ready");
-        await manager.start();
-        if (cancelled) {
-          return;
-        }
-        refreshRuntime();
       } catch (error) {
         console.error("[Kataru] Error al arrancar la novela:", error);
         if (!cancelled) {
@@ -334,9 +420,38 @@ export function VisualNovel() {
       loaderRef.current = null;
       assetCacheRef.current = null;
       storageRef.current = null;
-      manifestRef.current = null;
+      stageApiRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (bootState !== "ready") {
+      return;
+    }
+    const manager = managerRef.current;
+    if (manager === null) {
+      return;
+    }
+    let cancelled = false;
+    const start = async (): Promise<void> => {
+      try {
+        await manager.start();
+        if (!cancelled && aliveRef.current) {
+          refreshRuntime();
+        }
+      } catch (error) {
+        console.error("[Kataru] Error al iniciar la historia:", error);
+        if (!cancelled && aliveRef.current) {
+          setBootState("error");
+          setBootError(error instanceof Error ? error.message : String(error));
+        }
+      }
+    };
+    void start();
+    return () => {
+      cancelled = true;
+    };
+  }, [bootState]);
 
   const handleAdvance = (): void => {
     const manager = managerRef.current;
@@ -430,6 +545,7 @@ export function VisualNovel() {
     void manager
       .saveTo(storage, SAVE_SLOT)
       .then(() => {
+        saveStageSnapshot(stageApiRef.current);
         if (aliveRef.current) {
           setNotice(`Partida guardada en ${SAVE_SLOT}.`);
         }
@@ -459,6 +575,12 @@ export function VisualNovel() {
         if (!aliveRef.current) {
           return;
         }
+        if (loaded) {
+          const snapshot = loadStageSnapshot();
+          if (snapshot !== null) {
+            stageApiRef.current?.restoreSnapshot(snapshot);
+          }
+        }
         setNotice(
           loaded
             ? `Partida cargada desde ${SAVE_SLOT}.`
@@ -483,6 +605,7 @@ export function VisualNovel() {
     if (manager === null) {
       return;
     }
+    stageApiRef.current?.resetStage();
     void manager
       .start()
       .then(() => {
@@ -530,14 +653,20 @@ export function VisualNovel() {
 
   return (
     <main className="app-shell">
-      <div
-        className="viewport"
-        style={
-          backgroundUrl !== null
-            ? { backgroundImage: `url("${backgroundUrl}")` }
-            : undefined
-        }
-      >
+      <div className="viewport">
+        <StageCanvas
+          manifest={manifest}
+          assetCache={assetCache}
+          preferredBackend={preferredBackend}
+          onBackendReady={(info) => {
+            if (aliveRef.current) {
+              setBackendInfo(info);
+            }
+          }}
+          onStageReady={(api) => {
+            stageApiRef.current = api;
+          }}
+        />
         <header className="app-header">
           <div>
             <p className="eyebrow">KataruEngine · Demo jugable</p>
@@ -624,6 +753,7 @@ export function VisualNovel() {
               canRollback={canRollback}
               canRedo={canRedo}
               backlogOpen={backlogOpen}
+              backendInfo={backendInfo}
               onAdvance={handleAdvance}
               onRollback={handleRollback}
               onRedo={handleRedo}
