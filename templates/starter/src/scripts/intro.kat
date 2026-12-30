@@ -1,0 +1,39 @@
+@asset image bg_estudio "assets/bg/estudio.svg"
+@variable afinidad = 10
+@variable sistemaDesbloqueado = false
+@variable visitas = 0
+@character lucia "Lucía" {
+    color: "#38bdf8"
+    fondo: "bg_estudio"
+}
+@character sistema "Terminal" {
+    color: "#fbbf24"
+    fondo: "bg_estudio"
+}
+
+@scene intro {
+    Call subirVisitas()
+    lucia: "Hola, soy Lucía. Afinidad: ${afinidad}. Visitas: ${visitas}."
+    When afinidad >= 10 {
+        sistema: "Terminal en línea. Sistema desbloqueado: ${sistemaDesbloqueado}."
+    }
+    Choice {
+        "Abrir terminal de acceso" {
+            Call abrirTerminal("0451")
+            Call registrarResultadoTerminal(sistemaDesbloqueado)
+            sistema: "Terminal cerrada. ¿Código aceptado? ${sistemaDesbloqueado}."
+        }
+        "Hablar con Lucía (+5 afinidad)" {
+            Call ajustarAfinidad(5)
+            lucia: "Gracias por hablar conmigo. Ahora la afinidad es ${afinidad}."
+        }
+        "Ir a créditos" {
+            Jump creditos
+        }
+    }
+    When sistemaDesbloqueado == true {
+        sistema: "Acceso concedido. El sistema quedó desbloqueado."
+    }
+    lucia: "Sigue explorando. Afinidad final: ${afinidad}."
+    Jump creditos
+}

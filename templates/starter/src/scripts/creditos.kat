@@ -1,0 +1,12 @@
+@scene creditos {
+    lucia: "Gracias por jugar esta demo de KataruEngine."
+    sistema: "Motor Go, runtime TypeScript y UI de cristal en una sola plantilla."
+    Choice {
+        "Volver al inicio" {
+            Jump intro
+        }
+        "Terminar" {
+            lucia: "Fin de la demo."
+        }
+    }
+}
